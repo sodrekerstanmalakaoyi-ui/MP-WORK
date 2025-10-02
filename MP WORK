@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Situs Iklan Produk</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f4f4f9; }
+    h1 { text-align: center; }
+    .container { max-width: 900px; margin: auto; }
+    .form, .products { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+    input, textarea { width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #ccc; border-radius: 5px; }
+    button { background: #28a745; color: white; border: none; padding: 10px 15px; cursor: pointer; border-radius: 5px; }
+    button:hover { background: #218838; }
+    .product { border: 1px solid #ddd; padding: 10px; border-radius: 5px; margin: 10px 0; background: #fafafa; display: flex; gap: 15px; align-items: center; }
+    .product img { max-width: 120px; border-radius: 5px; }
+    .product-info { flex: 1; }
+    .search { margin-bottom: 15px; width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📷 Situs Iklan Produk</h1>
+
+    <!-- Form tambah produk -->
+    <div class="form">
+      <h2>Tambah Produk</h2>
+      <input type="text" id="title" placeholder="Nama produk" required>
+      <input type="number" id="price" placeholder="Harga (Rp)" required>
+      <input type="text" id="category" placeholder="Kategori" required>
+      <textarea id="desc" placeholder="Deskripsi"></textarea>
+      <input type="file" id="image" accept="image/*">
+      <button onclick="addProduct()">Tambah</button>
+    </div>
+
+    <!-- Pencarian -->
+    <input class="search" type="text" id="search" placeholder="Cari produk..." onkeyup="renderProducts()">
+
+    <!-- Daftar produk -->
+    <div class="products" id="productList">
+      <h2>Daftar Produk</h2>
+    </div>
+  </div>
+
+  <script>
+    let products = JSON.parse(localStorage.getItem("products_with_images")) || [];
+
+    function saveProducts() {
+      localStorage.setItem("products_with_images", JSON.stringify(products));
+    }
+
+    function addProduct() {
+      let title = document.getElementById("title").value;
+      let price = document.getElementById("price").value;
+      let category = document.getElementById("category").value;
+      let desc = document.getElementById("desc").value;
+      let imageInput = document.getElementById("image");
+
+      if(title && price && category){
+        if(imageInput.files && imageInput.files[0]){
+          let reader = new FileReader();
+          reader.onload = function(e){
+            products.push({title, price, category, desc, image:e.target.result});
+            saveProducts();
+            renderProducts();
+          };
+          reader.readAsDataURL(imageInput.files[0]);
+        } else {
+          products.push({title, price, category, desc, image:null});
+          saveProducts();
+          renderProducts();
+        }
+
+        // reset form
+        document.getElementById("title").value = "";
+        document.getElementById("price").value = "";
+        document.getElementById("category").value = "";
+        document.getElementById("desc").value = "";
+        document.getElementById("image").value = "";
+      } else {
+        alert("Lengkapi data wajib!");
+      }
+    }
+
+    function renderProducts() {
+      let list = document.getElementById("productList");
+      let search = document.getElementById("search").value.toLowerCase();
+      list.innerHTML = "<h2>Daftar Produk</h2>";
+
+      products
+        .filter(p => p.title.toLowerCase().includes(search) || p.category.toLowerCase().includes(search))
+        .forEach((p) => {
+          list.innerHTML += `
+            <div class="product">
+              ${p.image ? `<img src="${p.image}" alt="${p.title}">` : ""}
+              <div class="product-info">
+                <h3>${p.title}</h3>
+                <p>Harga: Rp ${p.price}</p>
+                <p>Kategori: ${p.category}</p>
+                <p>${p.desc || ""}</p>
+              </div>
+            </div>
+          `;
+        });
+    }
+
+    renderProducts();
+  </script>
+</body>
+</html>
